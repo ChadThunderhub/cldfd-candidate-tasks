@@ -1,0 +1,39 @@
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: postgres-prod
+  namespace: database
+spec:
+  instances: 3
+
+  storage:
+    size: 50Gi
+    # storageClass: hostpath # Use to specify a custom storage class
+
+  resources:
+    requests:
+      cpu: "1"
+      memory: "2Gi"
+    limits:
+      cpu: "2"
+      memory: "4Gi"
+
+  monitoring:
+    customQueriesConfigMap:
+      - name: example-monitoring
+        key: custom-queries
+
+  backup:
+      retentionPolicy: "30d"
+      barmanObjectStore:
+        destinationPath: "s3://backups-cloudfide/postgres/"
+        endpointURL: "http://minio-service:9000"
+        s3Credentials:
+          accessKeyId:
+            name: backup-creds
+            key: ACCESS_KEY_ID
+          secretAccessKey:
+            name: backup-creds
+            key: ACCESS_SECRET_KEY
+        wal:
+          compression: gzip

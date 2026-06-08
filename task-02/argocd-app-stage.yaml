@@ -1,0 +1,20 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: python-app-stage
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: 'https://github.com/USER/gitops-manifests.git'
+    targetRevision: HEAD
+    path: k8s/stage 
+  
+  destination:
+    server: 'https://kubernetes.default.svc'
+    namespace: python-app-stage
+  
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
